@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나만의 비밀기지</title>
+<meta name="description" content="내가 한 것들을 올려두는 곳">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314201b'/%3E%3Cpath d='M16 8a5 5 0 0 0-2.5 9.3L12 25h8l-1.500-7.700A5 5 0 0 0 16 8z' fill='%23f2b632'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{--bg:#edf2ee;--panel:#fff;--ink:#17211c;--sub:#55645c;--line:#cbd6ce;--accent:#1c6545;--on:#fff;color-scheme:light}
+body.inside{--bg:#14201b;--panel:#1d2c25;--ink:#e9f1ec;--sub:#a3b5aa;--line:#36493f;--accent:#f2b632;--on:#17211c;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;transition:background-color .45s,color .45s}
+.wrap{max-width:720px;margin:0 auto;padding:24px 20px 72px}
+.top{display:flex;justify-content:flex-end}
+h1,h2{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.2;margin:0}
+h1{font-size:clamp(42px,11vw,76px);margin:40px 0 16px}
+h2{font-size:28px;margin-bottom:16px}
+h3{font-size:19px;line-height:1.45;margin:0}
+p{margin:0}
+.intro{font-size:18px;max-width:34em;white-space:pre-wrap}
+section{margin-top:56px}
+button,.filebtn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover,.filebtn:hover{border-color:var(--accent)}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button.small{font-size:14px;min-height:40px;padding:4px 12px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.filebtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.f{display:block;font-weight:600;font-size:14px;flex:1 1 140px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;width:100%;min-height:44px;margin-top:4px}
+textarea{min-height:140px;resize:vertical}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;margin:0}
+input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--accent)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px}
+.hint{font-size:14px;color:var(--sub)}
+.notice{margin-top:24px;padding:12px 16px;border:1px solid var(--accent);border-radius:8px;font-size:15px}
+.post{padding:24px 0;border-top:1px solid var(--line)}
+.meta{font-size:14px;color:var(--sub);margin-bottom:4px}
+.body{white-space:pre-wrap;margin-top:8px}
+.post img,.thumb{display:block;max-width:100%;height:auto;border-radius:8px;margin-top:16px}
+.thumb{max-height:160px}
+.post .row{margin-top:16px}
+.empty{padding:24px 0;border-top:1px solid var(--line);color:var(--sub)}
+.clock{font-family:"Do Hyeon",sans-serif;font-size:clamp(72px,22vw,128px);line-height:1;font-variant-numeric:tabular-nums}
+ul.log{list-style:none;margin:0;padding:0}
+ul.log li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+ol{margin:0;padding-left:22px}
+ol li{margin:4px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;max-width:calc(100% - 40px);z-index:5}
+.filters{margin-bottom:20px}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button id="door" type="button"></button></div>
+  <header>
+    <h1 id="title"></h1>
+    <p class="intro" id="intro"></p>
+    <p class="notice" id="notice" hidden></p>
+  </header>
+
+  <section id="room" hidden>
+    <div class="row" role="tablist" aria-label="비밀기지 메뉴" id="tabs"></div>
+    <div id="tabbody" role="tabpanel" style="margin-top:16px"></div>
+  </section>
+
+  <section>
+    <h2>내가 한 것들</h2>
+    <div class="row filters" id="filters"></div>
+    <div id="posts"></div>
+  </section>
+
+  <section id="guest" hidden>
+    <h2>방명록</h2>
+    <p class="hint">깃허브 계정으로 로그인하면 글을 남길 수 있어요.</p>
+    <div id="guestbox"></div>
+  </section>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script id="site-data" type="application/json">{"title":"나만의 비밀기지","intro":"안녕하세요. 여기는 내가 한 것들을 올려두는 곳이에요.\n천천히 구경하고 가세요.","repo":"","posts":[]}</script>
+<script>
+(function(){
+"use strict";
+// 화면이 바뀌기 전의 원본. '올릴 파일 만들기'에서 이걸 바탕으로 새 index.html을 만듭니다.
+var ORIGINAL=document.documentElement.outerHTML;
+var $=function(id){return document.getElementById(id)};
+var EMBED=clean(JSON.parse($("site-data").textContent));
+var CATS=["만든 것","공부","운동","일기"];
+var TABS=[["write","글쓰기"],["timer","집중 타이머"],["move","운동 기록"],["about","소개 고치기"],["publish","올리기"]];
+var site=JSON.parse(JSON.stringify(EMBED));
+var logs={focus:[],moves:[]};
+var inside=false,tab="write",filter="전체",editing=null,draftImg="";
+var timer={len:25,left:1500,end:0,id:0};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function str(v){return typeof v==="string"?v:""}
+function clean(d){
+  d=d||{};
+  return {title:str(d.title)||"나만의 비밀기지",intro:str(d.intro),
+    repo:/^[\w.-]+\/[\w.-]+$/.test(str(d.repo))?d.repo:"",
+    posts:(Array.isArray(d.posts)?d.posts:[]).map(function(p){return {id:str(p.id)||uid(),date:str(p.date),cat:str(p.cat),title:str(p.title),body:str(p.body),img:/^data:image\/(jpeg|png|webp);base64,/.test(str(p.img))?p.img:"",open:p.open===true}})};
+}
+function cleanLogs(l){
+  l=l||{};
+  return {focus:(Array.isArray(l.focus)?l.focus:[]).map(function(x){return {id:str(x.id)||uid(),date:str(x.date),min:+x.min||0,what:str(x.what)}}),
+    moves:(Array.isArray(l.moves)?l.moves:[]).map(function(x){return {id:str(x.id)||uid(),date:str(x.date),kind:str(x.kind),min:+x.min||0,km:+x.km||0,memo:str(x.memo)}})};
+}
+function publicSite(){var c=clean(site);c.posts=c.posts.filter(function(p){return p.open});return c}
+function changed(){return JSON.stringify(publicSite())!==JSON.stringify(EMBED)}
+
+/* 저장: 이 브라우저 안에만 */
+var dbp=new Promise(function(ok,no){
+  try{var r=indexedDB.open("secret-base:"+location.pathname.replace(/index\.html$/,""),1);
+    r.onupgradeneeded=function(){r.result.createObjectStore("kv")};
+    r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)};
+  }catch(e){no(e)}
+});
+dbp.catch(function(){});
+function load(k){return dbp.then(function(db){return new Promise(function(ok,no){var q=db.transaction("kv").objectStore("kv").get(k);q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error)}})})}
+function save(k,v){
+  return dbp.then(function(db){return new Promise(function(ok,no){var t=db.transaction("kv","readwrite");t.objectStore("kv").put(JSON.parse(JSON.stringify(v)),k);t.oncomplete=ok;t.onerror=t.onabort=function(){no(t.error)}})})
+    .then(function(){return true},function(){toast("이 브라우저에 저장하지 못했어요. 시크릿 창이 아닌지 확인해 주세요.");return false});
+}
+function saveSite(msg){return save("site",site).then(function(ok){if(ok&&msg)toast(msg)})}
+var tt;
+function toast(m){$("toast").textContent=m;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(function(){$("toast").hidden=true},3500)}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)}
+function sure(btn,fn){ // 두 번 눌러야 지워짐
+  if(btn.dataset.sure){fn();return}
+  var old=btn.textContent;btn.dataset.sure="1";btn.textContent="한 번 더 누르면 지워져요";
+  setTimeout(function(){if(btn.isConnected){delete btn.dataset.sure;btn.textContent=old}},3000);
+}
+
+/* 공통 화면 */
+function renderHead(){
+  document.body.classList.toggle("inside",inside);
+  document.title=site.title;
+  $("title").textContent=site.title;$("intro").textContent=site.intro;
+  $("door").textContent=inside?"불 끄고 나가기":"기지 들어가기";
+  $("room").hidden=!inside;
+  $("notice").hidden=!changed();
+  $("notice").textContent=inside?"아직 홈페이지에 올리지 않은 변경이 있어요. ‘올리기’에서 새 파일을 만들어 주세요.":"미리보기예요. 바뀐 내용은 아직 나에게만 보여요.";
+}
+function renderPosts(){
+  var list=site.posts.filter(function(p){return inside||p.open});
+  var cats=["전체"].concat(CATS.filter(function(c){return list.some(function(p){return p.cat===c})}));
+  if(cats.indexOf(filter)<0)filter="전체";
+  $("filters").hidden=cats.length<3;
+  $("filters").innerHTML=cats.map(function(c){return '<button type="button" class="small" data-filter="'+esc(c)+'" aria-pressed="'+(c===filter)+'">'+esc(c)+"</button>"}).join("");
+  list=list.filter(function(p){return filter==="전체"||p.cat===filter}).sort(function(a,b){return b.date.localeCompare(a.date)});
+  $("posts").innerHTML=list.map(function(p){
+    return '<article class="post"><p class="meta">'+esc(p.date.replace(/-/g,"."))+", "+esc(p.cat)+(inside?(p.open?", 공개":", 나만 보기"):"")+"</p><h3>"+esc(p.title)+"</h3>"+
+      (p.body?'<div class="body">'+esc(p.body)+"</div>":"")+(p.img?'<img alt="'+esc(p.title)+' 사진" src="'+esc(p.img)+'">':"")+
+      (inside?'<div class="row"><button type="button" class="small" data-edit="'+esc(p.id)+'">고치기</button><button type="button" class="small" data-flip="'+esc(p.id)+'">'+(p.open?"나만 보기로 바꾸기":"공개로 바꾸기")+'</button><button type="button" class="small" data-del="'+esc(p.id)+'">지우기</button></div>':"")+"</article>";
+  }).join("")||'<p class="empty">'+(inside?"아직 글이 없어요. 위에서 첫 글을 써보세요.":"아직 올라온 글이 없어요. 곧 채워질 거예요.")+"</p>";
+}
+var guestRepo="";
+function renderGuest(){
+  $("guest").hidden=!site.repo;
+  if(!site.repo||guestRepo===site.repo)return;
+  guestRepo=site.repo;$("guestbox").innerHTML="";
+  var s=document.createElement("script");s.src="https://utteranc.es/client.js";s.async=true;s.crossOrigin="anonymous";
+  s.setAttribute("repo",site.repo);s.setAttribute("issue-term","방명록");s.setAttribute("theme","github-light");
+  $("guestbox").appendChild(s);
+}
+function renderAll(){renderHead();renderPosts();renderGuest();if(inside)renderTab()}
+
+/* 기지 안 */
+function renderTab(){
+  $("tabs").innerHTML=TABS.map(function(t){return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+t[1]+"</button>"}).join("");
+  $("tabbody").innerHTML=VIEW[tab]();
+  if(tab==="timer")tick();
+}
+function guessRepo(){var m=location.hostname.match(/^([\w-]+)\.github\.io$/);if(!m)return "";var p=location.pathname.split("/")[1];return m[1]+"/"+(p&&p!=="index.html"?p:m[1]+".github.io")}
+var VIEW={
+  write:function(){
+    var p=site.posts.find(function(x){return x.id===editing})||{date:today(),cat:CATS[0],title:"",body:"",open:false};
+    return '<form class="panel" id="fpost"><div class="row"><label class="f">종류<select name="cat">'+CATS.map(function(c){return "<option"+(c===p.cat?" selected":"")+">"+c+"</option>"}).join("")+'</select></label><label class="f">날짜<input type="date" name="date" required value="'+esc(p.date)+'"></label></div>'+
+    '<label class="f">제목<input name="title" required maxlength="100" value="'+esc(p.title)+'"></label><label class="f">내용<textarea name="body">'+esc(p.body)+'</textarea></label>'+
+    '<div><div class="row"><label class="filebtn">사진 고르기<input type="file" accept="image/*" id="pic"></label><button type="button" id="nopic" '+(draftImg?"":"hidden")+'>사진 빼기</button></div><img class="thumb" id="thumb" alt="고른 사진" '+(draftImg?'src="'+esc(draftImg)+'"':"hidden")+"></div>"+
+    '<label class="check"><input type="checkbox" name="open" '+(p.open?"checked":"")+">다른 사람에게 공개하기</label>"+
+    '<div class="row"><button class="main">'+(editing?"고친 내용 저장":"글 저장")+"</button>"+(editing?'<button type="button" id="cancel">취소</button>':"")+"</div></form>";
+  },
+  timer:function(){
+    var t=today(),sum=logs.focus.filter(function(x){return x.date===t}).reduce(function(a,x){return a+x.min},0);
+    return '<div class="panel"><div class="clock" id="clock" role="timer"></div><div class="row">'+[25,50].map(function(m){return '<button type="button" data-len="'+m+'" aria-pressed="'+(timer.len===m)+'">'+m+"분</button>"}).join("")+
+    '</div><label class="f">무슨 공부해요?<input id="what" maxlength="60" value="'+esc(timer.what||"")+'"></label><div class="row"><button type="button" class="main" id="go"></button><button type="button" id="reset">처음으로</button></div><p>오늘 집중한 시간: <b>'+sum+"분</b></p>"+
+    logList(logs.focus,"focus",function(x){return x.date.slice(5).replace("-",".")+"  "+x.min+"분"+(x.what?", "+x.what:"")})+"</div>";
+  },
+  move:function(){
+    var d=new Date();d.setDate(d.getDate()-6);
+    var from=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    var w=logs.moves.filter(function(x){return x.date>=from&&x.date<=today()});
+    var km=w.reduce(function(a,x){return a+x.km},0),mn=w.reduce(function(a,x){return a+x.min},0);
+    return '<form class="panel" id="fmove"><p>최근 7일: <b>'+w.length+"번, "+mn+"분, "+(Math.round(km*10)/10)+'km</b></p><div class="row"><label class="f">종류<select name="kind"><option>러닝</option><option>홈트</option></select></label><label class="f">날짜<input type="date" name="date" required value="'+today()+'"></label></div><div class="row"><label class="f">시간(분)<input type="number" name="min" min="1" max="1440" required inputmode="numeric"></label><label class="f" id="kmbox">거리(km)<input type="number" name="km" min="0" max="500" step="0.01" inputmode="decimal"></label></div><label class="f">메모<input name="memo" maxlength="100"></label><div><button class="main">기록하기</button></div>'+
+    logList(logs.moves,"moves",function(x){return x.date.slice(5).replace("-",".")+"  "+x.kind+" "+x.min+"분"+(x.km?", "+x.km+"km":"")+(x.memo?", "+x.memo:"")})+"</form>";
+  },
+  about:function(){
+    return '<form class="panel" id="fabout"><label class="f">홈페이지 이름<input name="title" required maxlength="40" value="'+esc(site.title)+'"></label><label class="f">내 소개<textarea name="intro">'+esc(site.intro)+'</textarea></label><p class="hint">누구나 볼 수 있는 곳이니 본명, 학교, 주소, 전화번호는 적지 않는 게 안전해요.</p><div><button class="main">저장</button></div></form>';
+  },
+  publish:function(){
+    var n=site.posts.filter(function(p){return p.open}).length;
+    return '<div class="panel"><h3>홈페이지에 올리기</h3><p>소개와 공개 글 '+n+'개가 들어간 새 index.html을 만들어요. 나만 보기 글과 타이머, 운동 기록은 들어가지 않아요.</p><ol><li>아래 버튼으로 파일을 받아요.</li><li>깃허브 저장소에서 Add file, Upload files를 눌러요.</li><li>받은 파일 이름이 index.html인지 확인하고 올린 다음 Commit changes를 눌러요.</li></ol><div><button type="button" class="main" id="make">올릴 파일 만들기</button></div></div>'+
+    '<form class="panel" id="frepo" style="margin-top:16px"><h3>방명록 켜기</h3><ol><li><a style="color:inherit" href="https://github.com/apps/utterances" target="_blank" rel="noopener">utterances 앱</a>을 내 홈페이지 저장소에 설치해요.</li><li>아래에 저장소 이름을 적고 저장한 다음, 새 파일을 만들어 올려요.</li></ol><label class="f">저장소 (아이디/저장소이름)<input name="repo" pattern="[\\w.\\-]+/[\\w.\\-]+" title="아이디/저장소이름 형식으로 적어 주세요" value="'+esc(site.repo||guessRepo())+'"></label><p class="hint">비워두고 저장하면 방명록이 꺼져요.</p><div><button class="main">방명록 설정 저장</button></div></form>'+
+    '<div class="panel" style="margin-top:16px"><h3>백업</h3><p>나만 보기 글과 기록은 이 브라우저에만 있어요. 방문 기록을 지우거나 기기를 바꾸면 사라지니 가끔 백업해 두세요. 백업 파일에는 비밀 글도 들어 있으니 깃허브에는 올리지 마세요.</p><div class="row"><button type="button" id="backup">백업 파일 받기</button><label class="filebtn">백업 불러오기<input type="file" accept=".json,application/json" id="restore"></label></div></div>';
+  }
+};
+function logList(a,k,f){
+  a=a.slice().sort(function(x,y){return y.date.localeCompare(x.date)}).slice(0,30);
+  return a.length?'<ul class="log">'+a.map(function(x){return "<li><span>"+esc(f(x))+'</span><button type="button" class="small" data-dellog="'+k+":"+esc(x.id)+'">지우기</button></li>'}).join("")+"</ul>":'<p class="hint">아직 기록이 없어요.</p>';
+}
+
+/* 타이머 */
+function tick(){
+  if(timer.end){
+    timer.left=Math.max(0,Math.ceil((timer.end-Date.now())/1000));
+    if(!timer.left){finish();return}
+  }
+  var s=String(Math.floor(timer.left/60)).padStart(2,"0")+":"+String(timer.left%60).padStart(2,"0");
+  if($("clock")){$("clock").textContent=s;$("go").textContent=timer.end?"잠깐 멈추기":(timer.left<timer.len*60?"이어서 하기":"시작")}
+  document.title=timer.end?s+" "+site.title:site.title;
+}
+function stop(){clearInterval(timer.id);timer.end=0}
+var audio;
+function finish(){
+  stop();timer.left=timer.len*60;
+  logs.focus.push({id:uid(),date:today(),min:timer.len,what:timer.what||""});
+  save("logs",logs);
+  try{[0,.3,.6].forEach(function(t){var o=audio.createOscillator(),g=audio.createGain();o.frequency.value=660;g.gain.value=.12;o.connect(g).connect(audio.destination);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.18)})}catch(e){}
+  document.title=site.title;toast(timer.len+"분 집중 끝! 기록해 뒀어요.");
+  if(inside&&tab==="timer")renderTab();
+}
+
+/* 사진 줄이기 */
+function shrink(file){
+  return new Promise(function(ok,no){
+    var u=URL.createObjectURL(file),i=new Image();
+    i.onload=function(){var k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8))};
+    i.onerror=function(){URL.revokeObjectURL(u);no()};i.src=u;
+  });
+}
+function makeFile(){
+  var doc=new DOMParser().parseFromString(ORIGINAL,"text/html"),pub=publicSite();
+  doc.getElementById("site-data").textContent=JSON.stringify(pub).replace(/</g,"\\u003c");
+  doc.title=pub.title;
+  return "<!DOCTYPE html>\n"+doc.documentElement.outerHTML;
+}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;var d=b.dataset,p;
+  if(b.id==="door"){inside=!inside;renderAll()}
+  else if(d.tab){tab=d.tab;editing=null;draftImg="";renderTab()}
+  else if(d.filter){filter=d.filter;renderPosts()}
+  else if(d.edit){editing=d.edit;draftImg=site.posts.find(function(x){return x.id===editing}).img;tab="write";renderTab();$("room").scrollIntoView();document.querySelector("#fpost [name=title]").focus({preventScroll:true})}
+  else if(d.flip){p=site.posts.find(function(x){return x.id===d.flip});p.open=!p.open;saveSite(p.open?"공개 글로 바꿨어요. 올리기를 하면 보여요.":"나만 보기로 바꿨어요. 이미 올린 글이면 새 파일을 올려야 사라져요.");renderHead();renderPosts()}
+  else if(d.del){sure(b,function(){site.posts=site.posts.filter(function(x){return x.id!==d.del});if(editing===d.del){editing=null;draftImg="";renderTab()}saveSite("글을 지웠어요.");renderHead();renderPosts()})}
+  else if(d.dellog){sure(b,function(){var k=d.dellog.split(":");logs[k[0]]=logs[k[0]].filter(function(x){return x.id!==k[1]});save("logs",logs);renderTab()})}
+  else if(b.id==="cancel"){editing=null;draftImg="";renderTab()}
+  else if(b.id==="nopic"){draftImg="";$("thumb").hidden=true;b.hidden=true}
+  else if(d.len){stop();timer.len=+d.len;timer.left=timer.len*60;renderTab()}
+  else if(b.id==="go"){
+    if(timer.end){tick();stop()}
+    else{try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(x){}timer.end=Date.now()+timer.left*1000;timer.id=setInterval(tick,250)}
+    tick();
+  }
+  else if(b.id==="reset"){stop();timer.left=timer.len*60;tick()}
+  else if(b.id==="make"){download("index.html",makeFile(),"text/html");toast("index.html을 만들었어요. 깃허브에 올려 주세요.")}
+  else if(b.id==="backup"){download("비밀기지-백업-"+today()+".json",JSON.stringify({site:site,logs:logs}),"application/json")}
+});
+document.addEventListener("input",function(e){if(e.target.id==="what")timer.what=e.target.value});
+document.addEventListener("change",function(e){
+  var t=e.target,f=t.files&&t.files[0];
+  if(t.name==="kind")$("kmbox").hidden=t.value!=="러닝";
+  if(t.id==="pic"&&f)shrink(f).then(function(u){draftImg=u;if($("thumb")){$("thumb").src=u;$("thumb").hidden=false;$("nopic").hidden=false}},function(){toast("이 사진은 열 수 없어요. JPG나 PNG로 해보세요.")});
+  if(t.id==="restore"&&f)f.text().then(function(x){
+    var j=JSON.parse(x);if(!j.site||!Array.isArray(j.site.posts))throw 0;
+    // 지금 있는 글은 지우지 않고 합치기
+    var s=clean(j.site),l=cleanLogs(j.logs);
+    var mix=function(now,old){var ids=now.map(function(p){return p.id});return now.concat(old.filter(function(p){return ids.indexOf(p.id)<0}))};
+    s.posts=mix(site.posts,s.posts);site=s;logs={focus:mix(logs.focus,l.focus),moves:mix(logs.moves,l.moves)};
+    save("logs",logs);saveSite("백업을 불러왔어요.");renderAll();
+  }).catch(function(){toast("비밀기지 백업 파일이 아니에요.")});
+});
+document.addEventListener("submit",function(e){
+  e.preventDefault();var f=e.target,v=Object.fromEntries(new FormData(f));
+  if(f.id==="fpost"){
+    if(!v.title.trim()){toast("제목을 적어 주세요.");return}
+    var p={id:editing||uid(),date:v.date,cat:v.cat,title:v.title.trim(),body:v.body.trim(),img:draftImg,open:!!v.open};
+    if(editing)site.posts=site.posts.map(function(x){return x.id===editing?p:x});else site.posts.unshift(p);
+    editing=null;draftImg="";filter="전체";
+    saveSite(p.open?"저장했어요. 올리기를 하면 모두에게 보여요.":"나만 보기로 저장했어요.");renderAll();
+  }else if(f.id==="fmove"){
+    logs.moves.push({id:uid(),date:v.date,kind:v.kind,min:+v.min,km:v.kind==="러닝"?+v.km||0:0,memo:v.memo.trim()});
+    save("logs",logs).then(function(ok){if(ok)toast("운동을 기록했어요.")});renderTab();
+  }else if(f.id==="fabout"){
+    site.title=v.title.trim()||site.title;site.intro=v.intro.trim();
+    saveSite("소개를 저장했어요.");renderHead();
+  }else if(f.id==="frepo"){
+    site.repo=v.repo.trim();saveSite(site.repo?"방명록을 켰어요. 새 파일을 올리면 모두에게 보여요.":"방명록을 껐어요.");renderHead();renderGuest();
+  }
+});
+
+Promise.all([load("site"),load("logs")]).then(function(r){if(r[0])site=clean(r[0]);if(r[1])logs=cleanLogs(r[1])}).catch(function(){}).then(renderAll);
+})();
+</script>
+</body>
+</html>
